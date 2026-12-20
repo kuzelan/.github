@@ -1,37 +1,57 @@
 # <img src="https://raw.githubusercontent.com/kuzelan/.github/main/profile/kuzelan.svg" alt="Kuzelan" width="390">
 
-## What if compromising an application didn't mean compromising the system?
+## What if you could mathematically demonstrate how your operating system behaves?
 
-Kuzelan is an open-source operating system research project built on the [seL4 microkernel](https://sel4.systems/). We're exploring how to build systems from independently isolated components and how to verify the boundaries between them.
+Kuzelan is an open-source operating system research project built on the [seL4 microkernel](https://sel4.systems/). We want people to be able to run their own infrastructure, choose reusable components and independently check the guarantees those components make.
 
-You should be able to own and operate your infrastructure without having to trust every application, dependency or developer with the integrity of the entire machine.
+Imagine installing a thumbnail converter on your server. It needs one document and a way to return the result. If a malicious file takes over the converter, can it read the next person's document? Could a late reply send your thumbnail to someone else?
 
-Imagine you run a document service on your own server. You install a third-party converter to make thumbnails. Tomorrow, a malicious file gives an attacker complete control of the converter.
+Our goal is to make those questions answerable even when nobody has proved the converter itself correct.
 
-**What can the attacker do next?**
+## Three foundations
 
-We want the converter to be able to read the document you gave it and return a thumbnail. It should have no way to open another document, read a signing key or make a network connection. And you should be able to check those limits against the system you actually run.
+### Formally verified foundations
 
-## Building on decades of research
+The seL4 community has produced machine-checked mathematical proofs of correctness and security properties for [specific kernel configurations](https://docs.sel4.systems/projects/sel4/verified-configurations.html). We build on that [ongoing research](https://sel4.systems/Research/), reuse existing work where its assumptions fit and aim to contribute improvements upstream.
 
-The seL4 community has developed a capability-based microkernel with machine-checked proofs of correctness and security properties for [specific configurations](https://docs.sel4.systems/projects/sel4/verified-configurations.html). Its [research programme](https://sel4.systems/Research/) continues to explore how to build high-assurance systems.
+### Reusable services with checkable guarantees
 
-A kernel can faithfully enforce the permissions it receives. **What if we gave the converter the wrong permissions?**
+Imagine choosing a pre-built storage service, message broker or resource allocator and getting a precise statement of what it does, the conditions it relies on and a way to check the proof yourself.
 
-That's one of the questions Kuzelan takes on. We want to trace a policy from a developer's declaration through the services that implement it to the permissions installed on a real machine. Our aim is to reuse existing components and proofs where they apply, make the remaining assumptions visible and contribute improvements upstream.
+A storage service might prove that changing another user's data cannot affect the result of your read. A broker might prove that a reply goes only to the request that created it. An allocator might prove that it never hands out more memory than a component's budget allows.
 
-## What we're exploring
+**Do those guarantees still hold when we connect the services?** A correct storage service can return the wrong person's document if another component gives it the wrong identity. Checking how the pieces fit together is central to Kuzelan.
 
-- **Verifiable isolation.** Which components can communicate, share memory or influence one another?
-- **Specialised services.** Can we verify small services independently and show that their guarantees still hold when we connect them?
-- **Untrusted applications.** Can developers run ordinary code within enforceable limits, even when that code has a bug or behaves maliciously?
-- **Multi-kernel computing.** Could independent seL4 instances share a multicore machine safely? What would have to isolate memory, devices and interrupts?
-- **Deployment assurance.** Can an operator detect when an update grants access that nobody approved?
+### Isolated application execution
 
-## How we work
+We're exploring [WebAssembly (Wasm)](https://webassembly.org/docs/security/) as a portable way to run custom and third-party applications. The converter could receive just two operations, one to read its input and one to return a thumbnail. We'd still need to check how the runtime implements those operations, limits resource use and clears state between requests.
 
-We start with a useful operation, show what must be denied and deliberately break a boundary to see whether our checks catch it. We distinguish what we've proved from what we've tested, what we assume and what remains open. Our goal is for anyone to reproduce the evidence and challenge our conclusions.
+## The architecture we're exploring
 
-Kuzelan is at the research stage. There is no production release. If you can think of a way the converter might reach another document, [share a research question](https://github.com/kuzelan/.github/issues/new/choose). Please report suspected vulnerabilities privately.
+```text
+       Developer applications and third-party code
+                            │
+            Isolated runtimes (Wasm candidate)
+                            │
+              Capability-based interfaces
+                ┌───────────┼───────────┐
+             Storage     Messaging   Networking
+                └───────────┼───────────┘
+                   seL4 microkernel
+                            │
+                    Your hardware
+```
+
+This is a research design. A given application would receive only the interfaces it needs. We're also investigating when multiple seL4 instances on one machine would improve isolation and what would have to separate their memory, devices and interrupts.
+
+## How far have we got?
+
+Our first experiment is one read in a small Rust program. We used Verus to prove that the executable function follows its specification for every input in its defined domain. If the caller's row, identity, grant and request stay fixed, changing the other row cannot change the returned status or value. The experiment trusts the code that supplies the identity and grant. We then deliberately returned the wrong user's value. The program still compiled. Both the test and the proof caught the mistake.
+
+That result covers one function on the host. Our separate seL4 experiments boot a Rust task. There is no production release. We have yet to connect these pieces, select a Wasm runtime or demonstrate the converter end to end.
+
+## Get involved
+
+What assumption would you challenge first? [Share a research question](https://github.com/kuzelan/.github/issues/new/choose) or suggest a counterexample. Please report suspected vulnerabilities privately.
 
 [Contributing](https://github.com/kuzelan/.github/blob/main/CONTRIBUTING.md) · [Community guidelines](https://github.com/kuzelan/.github/blob/main/CODE_OF_CONDUCT.md) · [Security reporting](https://github.com/kuzelan/.github/blob/main/SECURITY.md)
