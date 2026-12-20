@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability privately
+    url: https://github.com/kuzelan/.github/security/advisories/new
+    about: Use this private form for potential vulnerabilities and unsafe security claims.
+  - name: Report a conduct concern
+    url: https://github.com/kuzelan/.github/blob/main/CODE_OF_CONDUCT.md
+    about: Find out how to report harmful behaviour without posting a public issue.
