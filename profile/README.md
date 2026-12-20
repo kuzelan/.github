@@ -1,4 +1,4 @@
-# Kuzelan
+# <img src="https://raw.githubusercontent.com/kuzelan/.github/main/profile/kuzelan.svg" alt="Kuzelan" width="390">
 
 **How can you check exactly what an application is allowed to do?**
 
