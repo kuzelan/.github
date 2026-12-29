@@ -54,6 +54,12 @@ Our first experiment is one read in a small Rust program. We used Verus to prove
 
 That result covers one function on the host. Our separate seL4 experiments boot a Rust task. There is no production release. We have yet to connect these pieces, select a Wasm runtime or demonstrate the converter end to end.
 
+## A small kernel of our own
+
+[Kuzelan Kernel](https://github.com/kuzelan/kernel) is a separate, early experiment. It asks whether we can prove, down to the machine instructions, that a small RISC-V kernel keeps two clients apart while they share one read service. It uses no seL4 code and inherits no seL4 proofs.
+
+So far it has proofs about single instructions and short sequences in a model of the processor. There is no running kernel yet. You can [replay the proofs](https://github.com/kuzelan/kernel/blob/main/docs/replay.md) on your own machine.
+
 ## Get involved
 
 What assumption would you challenge first? [Share a research question](https://github.com/kuzelan/.github/issues/new/choose) or suggest a counterexample. Please report suspected vulnerabilities privately.
